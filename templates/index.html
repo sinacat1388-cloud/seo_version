@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Vision</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1222;color:#fff;font-family:Tahoma,Arial,sans-serif}
+header{padding:22px 8%;border-bottom:1px solid #26334b;color:#9cf06b;font-weight:bold}
+main{max-width:850px;margin:75px auto;padding:20px;text-align:center}
+h1{font-size:42px;line-height:1.6}
+h1 span{color:#9cf06b}
+p{color:#aab6ca;line-height:2}
+form{display:flex;gap:10px;margin:35px 0}
+input{flex:1;min-width:0;padding:17px;border-radius:10px;border:1px solid #35435c;background:#172238;color:white;font-size:15px;direction:ltr}
+button{background:#9cf06b;border:0;border-radius:10px;padding:15px 24px;font-weight:bold;cursor:pointer}
+#result{display:none;text-align:right;margin-top:35px}
+.card{background:#172238;border:1px solid #35435c;border-radius:14px;padding:22px;margin:14px 0;overflow-wrap:anywhere}
+.score{font-size:45px;color:#9cf06b;font-weight:bold}
+.item{padding:12px 0;border-bottom:1px solid #35435c;line-height:1.9}
+.good{color:#9cf06b}.bad{color:#ff8798}
+footer{text-align:center;color:#71809b;padding:35px;font-size:12px}
+@media(max-width:550px){form{flex-direction:column}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header>SEO VISION</header>
+<main>
+<h1>تحلیل سئوی سایت با <span>SEO Vision</span></h1>
+<p>آدرس وب‌سایت را وارد کن تا وضعیت سئوی آن را بررسی کنیم.</p>
+
+<form id="form">
+<input id="url" placeholder="https://example.com" required>
+<button id="btn">تحلیل سایت ←</button>
+</form>
+
+<p id="error"></p>
+<section id="result">
+<div class="card" style="text-align:center">
+<div>امتیاز کلی سئو</div>
+<div class="score" id="score">0</div>
+<div>از ۱۰۰</div>
+</div>
+<div class="card">
+<h3>اطلاعات صفحه</h3>
+<div class="item">عنوان: <span id="title"></span></div>
+<div class="item">توضیحات متا: <span id="desc"></span></div>
+<div class="item">تعداد تصاویر: <span id="images"></span></div>
+<div class="item">تصاویر بدون Alt: <span id="alt"></span></div>
+<div class="item">لینک‌های صفحه: <span id="links"></span></div>
+</div>
+<div class="card">
+<h3>ساختار تیترها</h3>
+<div id="headings"></div>
+</div>
+<div class="card">
+<h3>نتیجه بررسی</h3>
+<div id="checks"></div>
+</div>
+</section>
+</main>
+<footer>SEO VISION · ابزار آموزشی تحلیل سئو</footer>
+
+<script>
+const form=document.getElementById('form');
+const result=document.getElementById('result');
+const error=document.getElementById('error');
+
+form.addEventListener('submit',async e=>{
+e.preventDefault();
+error.textContent='در حال تحلیل سایت...';
+result.style.display='none';
+
+try{
+const response=await fetch('/analyze',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({url:document.getElementById('url').value})
+});
+const data=await response.json();
+if(!data.ok)throw new Error(data.error);
+
+const d=data.result;
+document.getElementById('score').textContent=d.score;
+document.getElementById('title').textContent=d.title||'پیدا نشد';
+document.getElementById('desc').textContent=d.description||'پیدا نشد';
+document.getElementById('images').textContent=d.images;
+document.getElementById('alt').textContent=d.missing_alt;
+document.getElementById('links').textContent=d.internal_links;
+
+document.getElementById('headings').innerHTML=
+Object.entries(d.headings).map(([k,v])=>
+`<div class="item">${k}: ${v}</div>`).join('');
+
+document.getElementById('checks').innerHTML=
+d.checks.map((v,i)=>
+`<div class="item ${v?'good':'bad'}">${v?'✓':'✗'} ${['عنوان صفحه','توضیحات متا','تیتر H1','متن جایگزین تصاویر','اتصال امن HTTPS'][i]}</div>`).join('');
+
+error.textContent='';
+result.style.display='block';
+}catch(err){
+error.textContent='خطا: '+err.message;
+}
+});
+</script>
+</body>
+</html>
